@@ -1,0 +1,2127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AlYawm">
+<title>AlYawm · Salah Planner</title>
+<style>
+:root {
+  --bg: #000000;
+  --surface: #0b0e0c;
+  --card: #121714;
+  --card-2: #18201b;
+  --tx: #e6efe8;
+  --mu: #87988c;
+  --line: #1d2620;
+  --ac: #73b893;
+  --ac-soft: rgba(115, 184, 147, 0.14);
+  --ac-bd: rgba(115, 184, 147, 0.34);
+  --gold: #c9a252;
+  --gold-soft: rgba(201, 162, 82, 0.12);
+  --gold-bd: rgba(201, 162, 82, 0.36);
+  --p1: #6ca6d9;
+  --p2: #e0b24c;
+  --p3: #e07a6b;
+  --od: #e06c6c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--tx);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 16px calc(112px + env(safe-area-inset-bottom, 0px));
+  min-height: 100dvh;
+}
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 13px;
+  transition: background .15s ease, border-color .15s ease, transform .08s ease;
+}
+button:active { transform: scale(0.98); }
+button.pri {
+  background: var(--ac);
+  color: #06110b;
+  border-color: var(--ac);
+  font-weight: 600;
+}
+button.ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--mu);
+}
+button.danger {
+  color: #f08a8a;
+  border-color: rgba(240, 138, 138, 0.35);
+  background: rgba(240, 138, 138, 0.08);
+}
+input, select, textarea {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 11px;
+  outline: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--ac);
+}
+
+/* Header */
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding-bottom: 10px;
+}
+.title-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #9ec8e6;
+}
+.hijri-line {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--gold);
+  cursor: pointer;
+}
+.sub-line {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--mu);
+  cursor: pointer;
+}
+.clk-box {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 11px;
+  text-align: right;
+  min-width: 96px;
+}
+.clk-time {
+  font: 600 16px/1.15 ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--tx);
+}
+.clk-sub {
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--ac);
+}
+.clk-sub.test { color: var(--p2); }
+
+/* Status & Re-plan Banner */
+.banner {
+  margin: 8px 0 12px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--ac-soft);
+  border: 1px solid var(--ac-bd);
+  font-size: 13.5px;
+}
+.banner-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  color: #a4d8bc;
+  margin-bottom: 4px;
+}
+.banner-list {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--tx);
+}
+.banner-list li { margin: 2px 0; }
+
+.sec-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 18px 0 6px;
+  padding: 4px 2px;
+  color: var(--mu);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+}
+.sec-hdr.od-hdr { color: var(--od); }
+
+/* Task & Prayer Rows (Tasks.org vibe) */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.row.clickable { cursor: pointer; }
+.row.clickable:hover { background: rgba(255, 255, 255, 0.018); border-radius: 10px; }
+.row.done-row { opacity: 0.55; }
+.row.done-row .t-title { text-decoration: line-through; color: var(--mu); }
+
+.chk {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 2px;
+  padding: 0;
+  border-radius: 6px;
+  border: 2px solid #6f7d74;
+  background: transparent;
+  display: grid;
+  place-items: center;
+}
+.chk.p1 { border-color: var(--p1); }
+.chk.p2 { border-color: var(--p2); }
+.chk.p3 { border-color: var(--p3); }
+.chk.od { border-color: var(--od); }
+.chk.on {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: #06110b;
+  font-size: 13px;
+  font-weight: 700;
+}
+.chk.sm {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  margin-top: 0;
+}
+
+.r-body { flex: 1; min-width: 0; }
+.r-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.t-title {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--tx);
+  word-break: break-word;
+}
+.rep-ic {
+  color: var(--p3);
+  font-size: 14px;
+  font-weight: 700;
+}
+.live-pill {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(115, 184, 147, 0.18);
+  color: #9be0b9;
+  border: 1px solid var(--ac-bd);
+}
+.subs-inline {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--mu);
+}
+.subs-inline div { margin: 1px 0; }
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: #b7c6bc;
+}
+.chip.list-chip {
+  background: var(--card-2);
+  color: #c7d4cb;
+}
+
+.r-time {
+  flex: none;
+  text-align: right;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--p3);
+  white-space: nowrap;
+  padding-top: 2px;
+}
+.r-time.soon { color: var(--ac); }
+.r-time.drop { color: var(--od); font-size: 12px; }
+
+/* Prayer & Busy Milestones */
+.salah-row {
+  margin: 8px 0;
+  padding: 11px 13px;
+  border-radius: 14px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-bd);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+.salah-row.past { opacity: 0.58; }
+.hizb {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: var(--gold);
+  font-size: 18px;
+}
+.salah-ar {
+  font-size: 12.5px;
+  color: var(--gold);
+  margin-left: 6px;
+}
+.salah-tm {
+  margin-left: auto;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--gold);
+  white-space: nowrap;
+}
+
+.busy-row {
+  margin: 7px 0;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: rgba(224, 178, 76, 0.08);
+  border: 1px solid rgba(224, 178, 76, 0.32);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.busy-tm {
+  font-size: 12.5px;
+  color: var(--p2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Snackbar */
+.snack {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  max-width: 528px;
+  margin: 0 auto;
+  background: #17211b;
+  border: 1px solid var(--ac-bd);
+  border-radius: 14px;
+  padding: 9px 11px 9px 14px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  z-index: 20;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+}
+.snack span { flex: 1; font-size: 13.5px; }
+.snack button { padding: 6px 10px; font-size: 12.5px; color: var(--ac); }
+
+/* Bottom Bar (Tasks.org inspired) */
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 9px 16px calc(11px + env(safe-area-inset-bottom, 0px));
+  background: rgba(8, 11, 9, 0.94);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 15;
+}
+.bar-btn {
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: transparent;
+  border-color: transparent;
+  color: #c5d1c8;
+  font-size: 15px;
+}
+.bar-btn.active {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--ac);
+}
+.disrupt-btn {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--ac-bd);
+  color: #a5dcb9;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fab {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: #9ec8e6;
+  color: #061018;
+  border: 0;
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+}
+
+/* Sheet / Modal */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  display: none;
+  align-items: flex-end;
+  z-index: 30;
+}
+.sheet-backdrop.open { display: flex; }
+.sheet-backdrop.full {
+  background: var(--bg);
+  align-items: stretch;
+}
+.sheet-card {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  background: #090d0a;
+  border: 1px solid var(--line);
+  border-radius: 22px 22px 0 0;
+  padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.sheet-backdrop.full .sheet-card {
+  max-height: 100dvh;
+  height: 100dvh;
+  border-radius: 0;
+  border: 0;
+  background: var(--bg);
+  padding-top: calc(12px + env(safe-area-inset-top, 0px));
+}
+.sheet-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.sheet-hdr h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--tx);
+}
+
+.f-group {
+  margin: 12px 0;
+}
+.f-label {
+  display: block;
+  font-size: 12.5px;
+  color: var(--mu);
+  margin-bottom: 6px;
+}
+.choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.choice {
+  padding: 7px 12px;
+  font-size: 13px;
+  border-radius: 10px;
+}
+.choice.sel {
+  background: var(--ac-soft);
+  border-color: var(--ac);
+  color: #a8e2c0;
+  font-weight: 600;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.form-row.col {
+  flex-direction: column;
+  align-items: stretch;
+}
+.form-ic {
+  width: 22px;
+  text-align: center;
+  color: var(--mu);
+  flex: none;
+}
+.form-lbl {
+  flex: 1;
+  font-size: 14px;
+  color: var(--tx);
+}
+.form-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--mu);
+}
+.task-name-input {
+  flex: 1;
+  background: transparent;
+  border: 0;
+  padding: 4px 2px;
+  font-size: 19px;
+}
+.task-name-input:focus { border: 0; }
+
+.pri-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid #6f7d74;
+  background: transparent;
+  padding: 0;
+}
+.pri-dot.p1 { border-color: var(--p1); }
+.pri-dot.p2 { border-color: var(--p2); }
+.pri-dot.p3 { border-color: var(--p3); }
+.pri-dot.sel {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ac);
+}
+
+.sub-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 0;
+  font-size: 14px;
+}
+.sub-item span { flex: 1; }
+.sub-item span.done { text-decoration: line-through; color: var(--mu); }
+
+.search-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.search-bar input { flex: 1; }
+.empty {
+  text-align: center;
+  padding: 28px 14px;
+  color: var(--mu);
+  font-size: 14px;
+}
+.foot-note {
+  margin-top: 22px;
+  font-size: 12px;
+  color: var(--mu);
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <button class="title-btn" onclick="openTitleEdit()" title="Rename planner">
+        <h1 id="appTitle">My Tasks</h1>
+      </button>
+      <div class="hijri-line" id="hijriLine" onclick="openLocationSheet()"></div>
+      <div class="sub-line" id="wakeSleepLine" onclick="openWakeSleepSheet()"></div>
+    </div>
+    <button class="clk-box" onclick="openClockSheet()" title="Time & simulation">
+      <div class="clk-time" id="clockNow">--:--</div>
+      <div class="clk-sub" id="clockStatus">Live</div>
+    </button>
+  </header>
+
+  <div id="filterBar"></div>
+  <div id="replanBanner"></div>
+  <main id="mainList"></main>
+  <section id="doneSection"></section>
+
+  <p class="foot-note">
+    Prayer times calculate on-device (IACAD 18.2° default) and optionally sync with AlAdhan with automatic offline fallback. Task durations adapt from your logged minutes.
+  </p>
+
+  <div class="snack" id="snack"></div>
+
+  <nav class="bar" aria-label="Primary actions">
+    <button class="bar-btn" id="btnFilter" onclick="toggleFilter()" title="Filter & sort">⇅</button>
+    <button class="bar-btn" id="btnSearch" onclick="openSearch()" title="Search tasks">⌕</button>
+    <button class="disrupt-btn" onclick="openDisruptSheet()">⚡ Something happened</button>
+    <button class="bar-btn" onclick="openSettingsSheet()" title="Settings & backup">⚙</button>
+    <button class="fab" onclick="openTaskEditor()" title="New task">+</button>
+  </nav>
+
+  <div class="sheet-backdrop" id="sheet" onclick="if(event.target===this && !this.classList.contains('full')) closeSheet()">
+    <div class="sheet-card" id="sheetCard"></div>
+  </div>
+
+<script>
+const RAD = Math.PI / 180;
+const METHODS = {
+  iacad: { name: "IACAD (UAE 18.2°)", fajr: 18.2, isha: 18.2, maghribMin: 0, offsets: { dhuhr: 2, asr: 1, maghrib: 3 }, apiMethod: 8 },
+  uae: { name: "IACAD (UAE 18.2°)", fajr: 18.2, isha: 18.2, maghribMin: 0, offsets: { dhuhr: 2, asr: 1, maghrib: 3 }, apiMethod: 8 },
+  mwl: { name: "Muslim World League", fajr: 18, isha: 17, maghribMin: 0, offsets: {}, apiMethod: 3 },
+  isna: { name: "ISNA (North America)", fajr: 15, isha: 15, maghribMin: 0, offsets: {}, apiMethod: 2 },
+  egypt: { name: "Egyptian Authority", fajr: 19.5, isha: 17.5, maghribMin: 0, offsets: {}, apiMethod: 5 },
+  makkah: { name: "Umm al-Qura (Makkah)", fajr: 18.5, isha: 0, maghribMin: 90, offsets: {}, apiMethod: 4 },
+  karachi: { name: "Karachi (Hanafi/Univ.)", fajr: 18, isha: 18, maghribMin: 0, offsets: {}, apiMethod: 1 }
+};
+
+const CITIES = [
+  ["Sharjah", 25.3463, 55.4209, "Asia/Dubai", "iacad"],
+  ["Dubai", 25.2048, 55.2708, "Asia/Dubai", "iacad"],
+  ["Abu Dhabi", 24.4539, 54.3773, "Asia/Dubai", "iacad"],
+  ["Makkah", 21.3891, 39.8579, "Asia/Riyadh", "makkah"],
+  ["Madinah", 24.5247, 39.5692, "Asia/Riyadh", "makkah"],
+  ["Riyadh", 24.7136, 46.6753, "Asia/Riyadh", "makkah"],
+  ["Cairo", 30.0444, 31.2357, "Africa/Cairo", "egypt"],
+  ["Istanbul", 41.0082, 28.9784, "Europe/Istanbul", "mwl"],
+  ["London", 51.5074, -0.1278, "Europe/London", "mwl"],
+  ["New York", 40.7128, -74.006, "America/New_York", "isna"],
+  ["Karachi", 24.8607, 67.0011, "Asia/Karachi", "karachi"]
+];
+
+const SALAH_META = [
+  ["fajr", "Fajr", "الفجر"],
+  ["dhuhr", "Dhuhr", "الظهر"],
+  ["asr", "Asr", "العصر"],
+  ["maghrib", "Maghrib", "المغرب"],
+  ["isha", "Isha", "العشاء"]
+];
+
+const STORAGE_KEY = "alyawm_v3_state";
+const CACHE_KEY = "alyawm_v3_prayer_cache";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[c]));
+
+function mkTask(n, dur = 45, opts = {}) {
+  const now = Date.now();
+  return {
+    id: Math.floor(Math.random() * 1e9) + 1,
+    n,
+    dur,
+    nb: null,
+    after: "",
+    rep: "daily",
+    pri: 1,
+    list: "My Tasks",
+    tags: [],
+    subs: [],
+    desc: "",
+    logs: [],
+    done: false,
+    doneOn: "",
+    gone: false,
+    da: null,
+    ts: null,
+    sd: null,
+    created: now,
+    modified: now,
+    ...opts
+  };
+}
+
+function defaultState() {
+  return {
+    title: "My Tasks",
+    loc: { n: "Sharjah", lat: 25.3463, lng: 55.4209, zone: "Asia/Dubai", m: "iacad" },
+    tune: {},
+    useApi: true,
+    wb: 60,
+    sa: 60,
+    sm: "isha",
+    sf: 1320,
+    brk: 15,
+    off: 0,
+    day: "",
+    late: 0,
+    sleepShift: 0,
+    busy: [],
+    rp: null,
+    pd: {},
+    sortMode: "schedule",
+    filterPri: "all",
+    showDone: false,
+    showOverdue: true,
+    tasks: [
+      mkTask("Study Aqeedah", 90, { after: "fajr", pri: 2, tags: ["Study"], subs: [{ t: "Read 10 pages", d: false }, { t: "Summary notes", d: false }] }),
+      mkTask("Arabic practice", 75, { nb: 540, pri: 2, tags: ["Language"] }),
+      mkTask("Quran recitation", 45, { after: "dhuhr", pri: 3, tags: ["Worship"] }),
+      mkTask("Workout", 90, { after: "asr", pri: 1, tags: ["Health"] }),
+      mkTask("Family & brothers check-in", 45, { after: "maghrib", pri: 0, tags: ["Family"] })
+    ]
+  };
+}
+
+let S = defaultState();
+let prayerCache = {};
+let lastReplanNotes = [];
+let draftTask = null;
+let disruptTiming = "end";
+let wakeDraft = null;
+let snackTimer = null;
+let lastTickMin = -1;
+let lastDayKey = "";
+
+function loadStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      S = { ...defaultState(), ...parsed };
+      if (parsed.loc) S.loc = { ...defaultState().loc, ...parsed.loc };
+      if (!METHODS[S.loc.m]) S.loc.m = "iacad";
+      if (!Array.isArray(S.tasks)) S.tasks = defaultState().tasks;
+    }
+  } catch (_) {}
+  try {
+    const cRaw = localStorage.getItem(CACHE_KEY);
+    if (cRaw) prayerCache = JSON.parse(cRaw) || {};
+  } catch (_) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(S));
+  } catch (_) {}
+}
+
+function savePrayerCache() {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(prayerCache));
+  } catch (_) {}
+}
+
+function zoneNow(zone) {
+  let parts;
+  try {
+    parts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone || "UTC",
+        year: "numeric",
+        month: "numeric",
+        day: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+        hourCycle: "h23"
+      }).formatToParts(new Date())
+        .filter(p => p.type !== "literal")
+        .map(p => [p.type, Number(p.value)])
+    );
+  } catch (_) {
+    const d = new Date();
+    parts = {
+      year: d.getFullYear(),
+      month: d.getMonth() + 1,
+      day: d.getDate(),
+      hour: d.getHours(),
+      minute: d.getMinutes()
+    };
+  }
+  const utcMins = Math.floor(Date.now() / 60000);
+  const localAsUtcMins = Math.floor(Date.UTC(parts.year, parts.month - 1, parts.day, parts.hour, parts.minute) / 60000);
+  let diffHours = Math.round((localAsUtcMins - utcMins) / 60);
+  if (diffHours > 14) diffHours -= 24;
+  if (diffHours < -14) diffHours += 24;
+  return {
+    y: parts.year,
+    m: parts.month,
+    d: parts.day,
+    min: parts.hour * 60 + parts.minute,
+    off: diffHours
+  };
+}
+
+function todayKey(z) {
+  return `${z.y}-${String(z.m).padStart(2, "0")}-${String(z.d).padStart(2, "0")}`;
+}
+
+function ensureDayRollover() {
+  const z = zoneNow(S.loc.zone);
+  const key = todayKey(z);
+  if (key !== lastDayKey) {
+    lastDayKey = key;
+    if (S.day && S.day !== key) {
+      S.late = 0;
+      S.sleepShift = 0;
+      S.busy = [];
+      S.rp = null;
+      S.pd = {};
+      lastReplanNotes = [];
+    }
+    S.day = key;
+    S.tasks.forEach(t => {
+      if (t.rep === "daily" && t.doneOn !== key) {
+        t.done = false;
+        t.gone = false;
+      }
+    });
+    saveState();
+    syncPrayerApi(z);
+  }
+  return z;
+}
+
+function nowMin() {
+  const z = zoneNow(S.loc.zone);
+  return (((z.min + (S.off || 0)) % 1440) + 1440) % 1440;
+}
+
+function calcLocalPrayers(z) {
+  const method = METHODS[S.loc.m] || METHODS.iacad;
+  const lat = Number(S.loc.lat) || 25.3463;
+  const lng = Number(S.loc.lng) || 55.4209;
+  const d = Date.UTC(z.y, z.m - 1, z.d, 12) / 86400000 + 2440587.5 - 2451545;
+  const g = (357.529 + 0.98560028 * d) * RAD;
+  const q = 280.459 + 0.98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD;
+  const obliq = (23.439 - 3.6e-7 * d) * RAD;
+  const dec = Math.asin(Math.sin(obliq) * Math.sin(L));
+
+  let ra = Math.atan2(Math.cos(obliq) * Math.sin(L), Math.cos(L)) / RAD / 15;
+  ra = ((ra % 24) + 24) % 24;
+  let eq = (q / 15) % 24 - ra;
+  eq = ((eq + 12) % 24 + 24) % 24 - 12;
+
+  const solarNoon = 12 + z.off - lng / 15 - eq;
+  const sinLat = Math.sin(lat * RAD);
+  const cosLat = Math.cos(lat * RAD);
+
+  const acosSafe = v => Math.acos(Math.max(-1, Math.min(1, v))) / RAD / 15;
+  const hourAngle = angleDeg => acosSafe((-Math.sin(angleDeg * RAD) - Math.sin(dec) * sinLat) / (Math.cos(dec) * cosLat));
+  const asrAlt = Math.atan(1 / (1 + Math.tan(Math.abs(lat * RAD - dec))));
+  const asrAngle = acosSafe((Math.sin(asrAlt) - Math.sin(dec) * sinLat) / (Math.cos(dec) * cosLat));
+
+  const toMin = h => Math.round(h * 60);
+  const maghribBase = toMin(solarNoon + hourAngle(0.833));
+
+  const times = {
+    fajr: toMin(solarNoon - hourAngle(method.fajr)),
+    sunrise: toMin(solarNoon - hourAngle(0.833)),
+    dhuhr: toMin(solarNoon),
+    asr: toMin(solarNoon + asrAngle),
+    maghrib: maghribBase,
+    isha: method.maghribMin ? maghribBase + method.maghribMin : toMin(solarNoon + hourAngle(method.isha || 17))
+  };
+
+  ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(k => {
+    const presetOffset = (method.offsets && method.offsets[k]) || 0;
+    const userTune = (S.tune && S.tune[k]) || 0;
+    times[k] += presetOffset + userTune;
+  });
+  return times;
+}
+
+function getPrayers() {
+  const z = zoneNow(S.loc.zone);
+  const key = `${todayKey(z)}_${S.loc.m}_${Number(S.loc.lat).toFixed(3)}_${Number(S.loc.lng).toFixed(3)}`;
+  const base = calcLocalPrayers(z);
+  const cached = prayerCache[key];
+  let hijri = "";
+  if (cached && cached.times) {
+    ["fajr", "dhuhr", "asr", "maghrib", "isha"].forEach(k => {
+      if (typeof cached.times[k] === "number") {
+        base[k] = cached.times[k] + ((S.tune && S.tune[k]) || 0);
+      }
+    });
+    hijri = cached.hijri || "";
+  }
+  return { ...base, hijri };
+}
+
+function parseHhMmToMin(str) {
+  if (!str) return null;
+  const m = String(str).match(/(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
+async function syncPrayerApi(z) {
+  if (!S.useApi || typeof fetch !== "function" || navigator.onLine === false) return;
+  const method = METHODS[S.loc.m] || METHODS.iacad;
+  const key = `${todayKey(z)}_${S.loc.m}_${Number(S.loc.lat).toFixed(3)}_${Number(S.loc.lng).toFixed(3)}`;
+  const dd = String(z.d).padStart(2, "0");
+  const mm = String(z.m).padStart(2, "0");
+  const url = `https://api.aladhan.com/v1/timings/${dd}-${mm}-${z.y}?latitude=${encodeURIComponent(S.loc.lat)}&longitude=${encodeURIComponent(S.loc.lng)}&method=${method.apiMethod}`;
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 3500);
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return;
+    const json = await res.json();
+    const t = json?.data?.timings;
+    const h = json?.data?.date?.hijri;
+    if (!t) return;
+    const mapped = {
+      fajr: parseHhMmToMin(t.Fajr),
+      sunrise: parseHhMmToMin(t.Sunrise),
+      dhuhr: parseHhMmToMin(t.Dhuhr),
+      asr: parseHhMmToMin(t.Asr),
+      maghrib: parseHhMmToMin(t.Maghrib),
+      isha: parseHhMmToMin(t.Isha)
+    };
+    const hijriStr = h ? `${h.day} ${h.month?.en || ""} ${h.year} AH` : "";
+    prayerCache[key] = { times: mapped, hijri: hijriStr };
+    savePrayerCache();
+    render();
+  } catch (_) {
+    // Offline or network restricted: seamless local calculation remains active.
+  }
+}
+
+function fmtTime(mins) {
+  const m = (((Math.round(mins) % 1440) + 1440) % 1440);
+  const h24 = Math.floor(m / 60);
+  const mm = String(m % 60).padStart(2, "0");
+  const h12 = h24 % 12 || 12;
+  const ap = h24 < 12 ? "AM" : "PM";
+  return `${h12}:${mm} ${ap}`;
+}
+
+function fmtInputTime(mins) {
+  const m = (((Math.round(mins) % 1440) + 1440) % 1440);
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+
+function parseInputTime(val) {
+  if (!val || !val.includes(":")) return null;
+  const [h, m] = val.split(":").map(Number);
+  if (Number.isNaN(h) || Number.isNaN(m)) return null;
+  return h * 60 + m;
+}
+
+function effectiveDuration(task) {
+  if (task.done && typeof task.sd === "number") return task.sd;
+  return Math.max(5, Number(task.dur) || 30);
+}
+
+function updateLearnedDuration(task, actualMinutes) {
+  const logged = Math.max(1, Math.round(Number(actualMinutes) || 1));
+  if (!Array.isArray(task.logs)) task.logs = [];
+  task.logs.push(logged);
+  const sum = task.logs.reduce((acc, v) => acc + v, 0);
+  const avg = Math.round(sum / task.logs.length);
+  task.dur = Math.max(5, avg);
+  return { logged, avg: task.dur };
+}
+
+function sleepTarget(P, wakeMin) {
+  let target = S.sm === "fixed" ? (Number(S.sf) || 1320) : (P.isha + (Number(S.sa) || 60));
+  target -= (Number(S.sleepShift) || 0);
+  while (target <= wakeMin + 90) target += 1440;
+  return target;
+}
+
+function freeGaps(blocked, fromMin, toMin) {
+  if (toMin <= fromMin) return [];
+  const clipped = blocked
+    .filter(([s, e]) => e > fromMin && s < toMin)
+    .map(([s, e]) => [Math.max(fromMin, s), Math.min(toMin, e)])
+    .sort((a, b) => a[0] - b[0]);
+
+  const gaps = [];
+  let cursor = fromMin;
+  for (const [s, e] of clipped) {
+    if (s > cursor) gaps.push([cursor, s]);
+    cursor = Math.max(cursor, e);
+    if (cursor >= toMin) break;
+  }
+  if (cursor < toMin) gaps.push([cursor, toMin]);
+  return gaps;
+}
+
+function fitInGaps(blocked, fromMin, toMin, needed) {
+  const gaps = freeGaps(blocked, fromMin, toMin);
+  const single = gaps.find(([s, e]) => (e - s) >= needed);
+  if (single) return [[single[0], single[0] + needed]];
+
+  const parts = [];
+  let rem = needed;
+  for (const [s, e] of gaps) {
+    const avail = e - s;
+    if (avail <= 0) continue;
+    const take = Math.min(rem, avail);
+    if (take >= 15 || take === rem) {
+      parts.push([s, s + take]);
+      rem -= take;
+    }
+    if (rem <= 0) break;
+  }
+  return rem <= 0 ? parts : null;
+}
+
+function computeSchedule() {
+  const P = getPrayers();
+  const brk = Math.max(5, Number(S.brk) || 15);
+  const wake = P.fajr - (Number(S.wb) || 60);
+  const sleep = sleepTarget(P, wake);
+
+  const fixed = [];
+  SALAH_META.forEach(([key, label, ar]) => {
+    fixed.push({
+      kind: "salah",
+      key,
+      label,
+      ar,
+      start: P[key],
+      end: P[key] + brk
+    });
+  });
+
+  if (S.late > 0) {
+    fixed.push({
+      kind: "busy",
+      label: "Woke up late",
+      start: wake,
+      end: wake + S.late
+    });
+  }
+  (S.busy || []).forEach(b => {
+    fixed.push({
+      kind: "busy",
+      label: b.label || "Busy block",
+      start: b.start,
+      end: b.end
+    });
+  });
+  fixed.sort((a, b) => a.start - b.start);
+
+  const dayStart = S.rp == null ? wake : Math.max(wake, S.rp);
+  const activePool = S.tasks.filter(t => !(t.done && t.gone));
+  const droppedIds = new Set();
+  let segments = [];
+
+  while (true) {
+    const busyIntervals = fixed.map(f => [f.start, f.end]);
+    const overflowTasks = [];
+    segments = [];
+
+    activePool
+      .filter(t => !droppedIds.has(t.id))
+      .forEach(t => {
+        const afterMin = t.after && typeof P[t.after] === "number" ? P[t.after] + brk : 0;
+        const earliest = Math.max(dayStart, t.nb == null ? 0 : t.nb, afterMin);
+        const dur = effectiveDuration(t);
+        const slots = fitInGaps(busyIntervals, earliest, sleep, dur);
+        if (!slots) {
+          overflowTasks.push(t);
+          return;
+        }
+        slots.forEach(([s, e], idx) => {
+          segments.push({
+            kind: "task",
+            taskId: t.id,
+            start: s,
+            end: e,
+            part: slots.length > 1 ? idx + 1 : 0,
+            partsTotal: slots.length
+          });
+          busyIntervals.push([s, e]);
+        });
+      });
+
+    const droppable = activePool.filter(t => !droppedIds.has(t.id) && !t.done);
+    if (!overflowTasks.length || !droppable.length) {
+      overflowTasks.forEach(t => droppedIds.add(t.id));
+      break;
+    }
+    // Drop lowest priority first (and tie-break by longer duration)
+    droppable.sort((a, b) => (a.pri - b.pri) || (b.dur - a.dur));
+    droppedIds.add(droppable[0].id);
+  }
+
+  return {
+    P,
+    wake,
+    sleep,
+    fixed,
+    segments,
+    dropped: activePool.filter(t => droppedIds.has(t.id))
+  };
+}
+
+function renderFilterBar() {
+  const hasFilter = S.filterPri !== "all" || S.sortMode !== "schedule";
+  if (!hasFilter) {
+    $("filterBar").innerHTML = "";
+    return;
+  }
+  const priLabel = S.filterPri === "all" ? "All priorities" : `Priority P${S.filterPri}`;
+  const sortLabel = S.sortMode === "schedule" ? "By schedule" : S.sortMode === "priority" ? "By priority" : "By duration";
+  $("filterBar").innerHTML = `
+    <div class="chips" style="margin:6px 0 10px">
+      <span class="chip list-chip">${esc(sortLabel)} · ${esc(priLabel)}</span>
+      <button class="choice" style="padding:3px 9px;font-size:12px" onclick="resetFilters()">Clear</button>
+    </div>`;
+}
+
+function resetFilters() {
+  S.filterPri = "all";
+  S.sortMode = "schedule";
+  saveState();
+  render();
+}
+
+function render() {
+  const z = ensureDayRollover();
+  const sched = computeSchedule();
+  const now = nowMin();
+  lastTickMin = now;
+
+  $("appTitle").textContent = S.title || "My Tasks";
+  const dateStr = new Date(Date.UTC(z.y, z.m - 1, z.d, 12)).toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC"
+  });
+  const hijriPart = sched.P.hijri ? ` · ${sched.P.hijri}` : "";
+  $("hijriLine").textContent = `${dateStr} · ${S.loc.n}${hijriPart} ✎`;
+  $("wakeSleepLine").textContent = `Wake ${fmtTime(sched.wake + S.late)} · Sleep ${fmtTime(sched.sleep)} ✎`;
+
+  $("clockNow").textContent = fmtTime(now);
+  const clkSub = $("clockStatus");
+  if (S.off) {
+    clkSub.textContent = "Simulated time";
+    clkSub.className = "clk-sub test";
+  } else {
+    clkSub.textContent = navigator.onLine === false ? "Offline mode" : "Live";
+    clkSub.className = "clk-sub";
+  }
+
+  renderFilterBar();
+
+  $("replanBanner").innerHTML = lastReplanNotes.length
+    ? `<div class="banner">
+        <div class="banner-head">
+          <span>Schedule adjusted</span>
+          <button class="ghost" style="padding:2px 6px;font-size:12px" onclick="lastReplanNotes=[];render()">Dismiss</button>
+        </div>
+        <ul class="banner-list">${lastReplanNotes.map(n => `<li>${esc(n)}</li>`).join("")}</ul>
+      </div>`
+    : "";
+
+  const firstSegByTask = {};
+  sched.segments.forEach(seg => {
+    if (!(seg.taskId in firstSegByTask)) firstSegByTask[seg.taskId] = seg;
+  });
+
+  const activeTasks = S.tasks.filter(t => {
+    if (t.done) return false;
+    if (S.filterPri !== "all" && String(t.pri) !== String(S.filterPri)) return false;
+    return true;
+  });
+
+  const overdueTasks = [];
+  const upcomingTasks = [];
+  const droppedTasks = sched.dropped.filter(t => !t.done && (S.filterPri === "all" || String(t.pri) === String(S.filterPri)));
+
+  activeTasks.forEach(t => {
+    if (droppedTasks.some(d => d.id === t.id)) return;
+    const seg = firstSegByTask[t.id];
+    if (seg && seg.end <= now) overdueTasks.push({ task: t, seg });
+    else upcomingTasks.push({ task: t, seg });
+  });
+
+  const sortFn = (a, b) => {
+    if (S.sortMode === "priority") return (b.task.pri - a.task.pri) || ((a.seg?.start ?? 9999) - (b.seg?.start ?? 9999));
+    if (S.sortMode === "duration") return (b.task.dur - a.task.dur) || ((a.seg?.start ?? 9999) - (b.seg?.start ?? 9999));
+    return (a.seg?.start ?? 9999) - (b.seg?.start ?? 9999);
+  };
+  overdueTasks.sort(sortFn);
+  upcomingTasks.sort(sortFn);
+
+  const renderTaskRow = (t, seg, isOverdue, isDropped) => {
+    const chkClass = isDropped || isOverdue ? "chk od" : `chk p${t.pri}`;
+    const runningBadge = t.ts
+      ? `<span class="live-pill">⏱ ${Math.max(1, Math.round((Date.now() - t.ts) / 60000))}m running</span>`
+      : "";
+    const learnedNote = t.logs && t.logs.length ? `${t.dur}m (learned)` : `${t.dur}m`;
+    const partNote = seg && seg.partsTotal > 1 ? ` · part ${seg.part}/${seg.partsTotal}` : "";
+    const subsHtml = t.subs && t.subs.length
+      ? `<div class="subs-inline">${t.subs.map((s, idx) => `<div>${idx + 1}. ${esc(s.t)}${s.d ? " ✓" : ""}</div>`).join("")}</div>`
+      : "";
+    const chipsHtml = `
+      <div class="chips">
+        <span class="chip list-chip">≡ ${esc(t.list || "My Tasks")}</span>
+        <span class="chip">${esc(learnedNote + partNote)}</span>
+        ${t.after ? `<span class="chip">After ${esc(t.after)}</span>` : ""}
+        ${(t.tags || []).map(tag => `<span class="chip">#${esc(tag)}</span>`).join("")}
+      </div>`;
+
+    let rightTime = "";
+    if (isDropped) {
+      rightTime = `<div class="r-time drop">No slot today</div>`;
+    } else if (seg) {
+      rightTime = `<div class="r-time ${isOverdue ? "" : "soon"}">${fmtTime(seg.start)}</div>`;
+    }
+
+    return `
+      <div class="row clickable" onclick="openTaskEditor(${t.id})">
+        <button class="${chkClass}" onclick="event.stopPropagation();quickComplete(${t.id})" aria-label="Complete task"></button>
+        <div class="r-body">
+          <div class="r-top">
+            ${t.rep === "daily" ? `<span class="rep-ic" title="Daily">↻</span>` : ""}
+            <span class="t-title">${esc(t.n)}</span>
+            ${runningBadge}
+          </div>
+          ${subsHtml}
+          ${chipsHtml}
+        </div>
+        ${rightTime}
+      </div>`;
+  };
+
+  let html = "";
+
+  if (overdueTasks.length) {
+    html += `
+      <div class="sec-hdr od-hdr" onclick="S.showOverdue=!S.showOverdue;saveState();render()">
+        <span>Overdue (${overdueTasks.length})</span>
+        <span>${S.showOverdue ? "⌃" : "⌄"}</span>
+      </div>`;
+    if (S.showOverdue) {
+      html += overdueTasks.map(({ task, seg }) => renderTaskRow(task, seg, true, false)).join("");
+    }
+  }
+
+  // Timeline items: upcoming tasks + unprayed salah milestones + busy blocks
+  const timeline = [];
+  upcomingTasks.forEach(({ task, seg }) => {
+    timeline.push({ sortMin: seg ? seg.start : 9999, html: renderTaskRow(task, seg, false, false) });
+  });
+  sched.fixed.forEach(f => {
+    if (f.kind === "salah") {
+      if (S.pd && S.pd[f.key]) return;
+      const isPast = now >= f.start;
+      timeline.push({
+        sortMin: f.start,
+        html: `
+          <div class="salah-row ${isPast ? "past" : ""}">
+            <button class="chk ${isPast ? "od" : "p2"}" onclick="togglePrayerDone('${f.key}')" aria-label="Mark prayed"></button>
+            <span class="hizb">۞</span>
+            <div class="r-body">
+              <span class="t-title" style="font-size:15px">${esc(f.label)}</span>
+              <span class="salah-ar">${esc(f.ar)}</span>
+            </div>
+            <div class="salah-tm">${fmtTime(f.start)}</div>
+          </div>`
+      });
+    } else if (f.kind === "busy") {
+      timeline.push({
+        sortMin: f.start,
+        html: `
+          <div class="busy-row">
+            <div class="t-title" style="font-size:14.5px">${esc(f.label)}</div>
+            <div class="busy-tm">${fmtTime(f.start)} – ${fmtTime(f.end)}</div>
+          </div>`
+      });
+    }
+  });
+
+  timeline.sort((a, b) => a.sortMin - b.sortMin);
+  html += timeline.map(item => item.html).join("");
+
+  if (droppedTasks.length) {
+    html += `<div class="sec-hdr od-hdr"><span>Couldn't fit before sleep (${droppedTasks.length})</span></div>`;
+    html += droppedTasks.map(t => renderTaskRow(t, null, false, true)).join("");
+  }
+
+  if (!html) {
+    html = `<div class="empty">No active items matching this view. Tap <b>+</b> to add a task or adjust time.</div>`;
+  }
+
+  $("mainList").innerHTML = html;
+
+  // Completed items
+  const doneRows = [];
+  S.tasks.filter(t => t.done).forEach(t => {
+    const seg = firstSegByTask[t.id];
+    const timeLabel = seg ? fmtTime(seg.start) : (typeof t.da === "number" ? fmtTime(t.da) : "");
+    doneRows.push(`
+      <div class="row clickable done-row" onclick="openTaskEditor(${t.id})">
+        <button class="chk on" onclick="event.stopPropagation();undoTask(${t.id})" aria-label="Undo complete">✓</button>
+        <div class="r-body">
+          <div class="r-top"><span class="t-title">${esc(t.n)}</span></div>
+        </div>
+        <div class="r-time" style="color:var(--mu)">${esc(timeLabel)}</div>
+      </div>`);
+  });
+  SALAH_META.forEach(([key, label]) => {
+    if (S.pd && S.pd[key]) {
+      doneRows.push(`
+        <div class="row done-row">
+          <button class="chk on" onclick="togglePrayerDone('${key}')" aria-label="Unmark prayer">✓</button>
+          <div class="r-body"><span class="t-title">${esc(label)} prayed</span></div>
+          <div class="r-time" style="color:var(--mu)">${fmtTime(sched.P[key])}</div>
+        </div>`);
+    }
+  });
+
+  if (!doneRows.length) {
+    $("doneSection").innerHTML = "";
+  } else {
+    $("doneSection").innerHTML = `
+      <div class="sec-hdr" onclick="S.showDone=!S.showDone;saveState();render()">
+        <span>Completed (${doneRows.length})</span>
+        <span>${S.showDone ? "⌃" : "⌄"}</span>
+      </div>
+      ${S.showDone ? doneRows.join("") : ""}`;
+  }
+}
+
+function showSnack(msg, taskId) {
+  const el = $("snack");
+  el.innerHTML = `
+    <span>${esc(msg)}</span>
+    ${taskId != null ? `<button onclick="undoTask(${taskId});hideSnack()">Undo</button>` : ""}
+    ${taskId != null ? `<button onclick="hideSnack();openEffortModal(${taskId})">Log actual min</button>` : ""}`;
+  el.style.display = "flex";
+  clearTimeout(snackTimer);
+  snackTimer = setTimeout(hideSnack, 6500);
+}
+
+function hideSnack() {
+  $("snack").style.display = "none";
+}
+
+function quickComplete(id) {
+  const t = S.tasks.find(x => x.id === id);
+  if (!t) return;
+  const z = ensureDayRollover();
+  t.sd = t.dur;
+  t.gone = false;
+  let msg = `"${t.n}" completed`;
+  if (t.ts) {
+    const mins = Math.max(1, Math.round((Date.now() - t.ts) / 60000));
+    const res = updateLearnedDuration(t, mins);
+    t.ts = null;
+    msg += ` · logged ${res.logged}m (avg ${res.avg}m)`;
+  }
+  t.done = true;
+  t.doneOn = todayKey(z);
+  t.da = nowMin();
+  saveState();
+  render();
+  showSnack(msg, id);
+}
+
+function undoTask(id) {
+  const t = S.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = false;
+  t.gone = false;
+  saveState();
+  render();
+}
+
+function togglePrayerDone(key) {
+  S.pd = S.pd || {};
+  S.pd[key] = !S.pd[key];
+  saveState();
+  render();
+}
+
+function openEffortModal(id) {
+  const t = S.tasks.find(x => x.id === id);
+  if (!t) return;
+  const defaultMins = t.logs && t.logs.length ? t.logs[t.logs.length - 1] : t.dur;
+  openSheet(`
+    <div class="sheet-hdr">
+      <h2>Actual effort: ${esc(t.n)}</h2>
+      <button class="ghost" onclick="closeSheet()">✕</button>
+    </div>
+    <p class="f-label">How many minutes did it actually take? AlYawm updates the learned duration for future schedules.</p>
+    <div class="choice-row" style="margin-bottom:10px">
+      ${[15, 30, 45, 60, 90, 120].map(m => `<button class="choice" onclick="$('actualMinInput').value=${m}">${m}m</button>`).join("")}
+    </div>
+    <input id="actualMinInput" type="number" min="1" max="720" value="${defaultMins}" style="width:100%">
+    <button class="pri" style="width:100%;margin-top:12px" onclick="applyActualEffort(${id})">Save &amp; adapt duration</button>
+  `);
+}
+
+function applyActualEffort(id) {
+  const t = S.tasks.find(x => x.id === id);
+  if (!t) return;
+  const raw = Number($("actualMinInput")?.value) || t.dur;
+  const z = ensureDayRollover();
+  t.sd = t.dur;
+  t.gone = false;
+  const res = updateLearnedDuration(t, raw);
+  t.done = true;
+  t.doneOn = todayKey(z);
+  saveState();
+  closeSheet();
+  lastReplanNotes = [`${t.n}: logged ${res.logged}m → future estimate updated to ${res.avg}m.`];
+  render();
+}
+
+/* "Something happened" + lightweight $0 natural-language parser */
+function openDisruptSheet() {
+  openSheet(`
+    <div class="sheet-hdr">
+      <h2>Something happened</h2>
+      <button class="ghost" onclick="closeSheet()">✕</button>
+    </div>
+    <p class="f-label">Tap a quick disruption or describe what happened in plain words (e.g., <i>"workout took 45m"</i>, <i>"family outing 2h starting now"</i>, <i>"woke up late 45m"</i>).</p>
+    <div class="f-group">
+      <div class="f-label">When did an outing / nap happen?</div>
+      <div class="choice-row">
+        <button class="choice ${disruptTiming === "end" ? "sel" : ""}" onclick="disruptTiming='end';openDisruptSheet()">Just ended</button>
+        <button class="choice ${disruptTiming === "start" ? "sel" : ""}" onclick="disruptTiming='start';openDisruptSheet()">Starting now</button>
+      </div>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Woke up late</div>
+      <div class="choice-row">
+        ${[20, 30, 45, 60, 90].map(m => `<button class="choice" onclick="applyDisruption('late', ${m})">+${m}m</button>`).join("")}
+      </div>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Took a nap</div>
+      <div class="choice-row">
+        ${[20, 30, 45, 60, 90].map(m => `<button class="choice" onclick="applyDisruption('nap', ${m})">${m}m</button>`).join("")}
+      </div>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Family outing / unplanned busy block</div>
+      <div class="choice-row">
+        ${[60, 90, 120, 180, 240].map(m => `<button class="choice" onclick="applyDisruption('outing', ${m})">${m >= 60 ? (m / 60) + "h" : m + "m"}</button>`).join("")}
+      </div>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Sleeping earlier tonight</div>
+      <div class="choice-row">
+        ${[30, 60, 90, 120].map(m => `<button class="choice" onclick="applyDisruption('early', ${m})">-${m}m earlier</button>`).join("")}
+      </div>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Quick natural-language adjustment (free local parser)</div>
+      <div style="display:flex;gap:8px">
+        <input id="nlInput" placeholder="e.g. workout took 45m or nap 30m" style="flex:1" onkeydown="if(event.key==='Enter')runNaturalLanguage()">
+        <button class="pri" onclick="runNaturalLanguage()">Adjust</button>
+      </div>
+    </div>
+  `);
+}
+
+function runNaturalLanguage() {
+  const text = ($("nlInput")?.value || "").trim();
+  if (!text) return;
+  const lower = text.toLowerCase();
+
+  // Extract duration like "45m", "45 mins", "1.5h", "2 hours"
+  let mins = null;
+  const hrMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hour|hours)/);
+  const minMatch = lower.match(/(\d+)\s*(?:m|min|mins|minute|minutes)/);
+  if (hrMatch) mins = Math.round(parseFloat(hrMatch[1]) * 60);
+  else if (minMatch) mins = parseInt(minMatch[1], 10);
+
+  // Check if user is logging actual time spent on an existing task ("workout took 45m", "quran 30m done")
+  const matchedTask = S.tasks.find(t => {
+    const words = t.n.toLowerCase().split(/\s+/).filter(w => w.length >= 3);
+    return words.some(w => lower.includes(w));
+  });
+  if (matchedTask && mins && (lower.includes("took") || lower.includes("spent") || lower.includes("only") || lower.includes("did") || lower.includes("done"))) {
+    const z = ensureDayRollover();
+    matchedTask.sd = matchedTask.dur;
+    matchedTask.gone = false;
+    const res = updateLearnedDuration(matchedTask, mins);
+    matchedTask.done = true;
+    matchedTask.doneOn = todayKey(z);
+    saveState();
+    closeSheet();
+    lastReplanNotes = [`${matchedTask.n}: logged ${res.logged}m → learned duration is now ${res.avg}m.`];
+    render();
+    return;
+  }
+
+  if (lower.includes("late")) {
+    applyDisruption("late", mins || 30);
+    return;
+  }
+  if (lower.includes("nap")) {
+    applyDisruption("nap", mins || 30);
+    return;
+  }
+  if (lower.includes("outing") || lower.includes("family") || lower.includes("errand") || lower.includes("busy")) {
+    if (lower.includes("now") || lower.includes("starting")) disruptTiming = "start";
+    applyDisruption("outing", mins || 120, text);
+    return;
+  }
+  if (lower.includes("early") || lower.includes("sleep")) {
+    applyDisruption("early", mins || 60);
+    return;
+  }
+
+  // Otherwise add as a new task for today
+  const cleanName = text.replace(/\d+(?:\.\d+)?\s*(?:h|hr|hrs|hours?|m|mins?|minutes?)/gi, "").replace(/(?:for|after|p[0-3])/gi, "").trim() || text;
+  let after = "";
+  for (const [k] of SALAH_META) {
+    if (lower.includes("after " + k)) after = k;
+  }
+  let pri = 1;
+  const pMatch = lower.match(/p([0-3])/);
+  if (pMatch) pri = Number(pMatch[1]);
+
+  const created = mkTask(cleanName, mins || 30, { rep: "none", after, pri });
+  S.tasks.push(created);
+  saveState();
+  closeSheet();
+  lastReplanNotes = [`Added "${created.n}" (${created.dur}m) and fitted it into your remaining slots.`];
+  render();
+}
+
+function applyDisruption(kind, mins, customLabel) {
+  const beforeSched = computeSchedule();
+  const beforeStart = {};
+  beforeSched.segments.forEach(s => {
+    if (!(s.taskId in beforeStart)) beforeStart[s.taskId] = s.start;
+  });
+
+  const now = Math.max(beforeSched.wake, nowMin());
+  S.tasks.forEach(t => {
+    if (t.done) t.gone = true;
+  });
+  S.rp = now;
+
+  const notes = [];
+  if (kind === "late") {
+    S.late = (Number(S.late) || 0) + mins;
+    notes.push(`Woke up +${mins}m later than planned.`);
+  } else if (kind === "early") {
+    S.sleepShift = (Number(S.sleepShift) || 0) + mins;
+    notes.push(`Sleep target shifted ${mins}m earlier.`);
+  } else {
+    const start = disruptTiming === "start" ? now : Math.max(beforeSched.wake, now - mins);
+    const end = disruptTiming === "start" ? now + mins : now;
+    const label = customLabel || (kind === "nap" ? "Nap" : "Family outing");
+    S.busy.push({ label, start, end });
+    notes.push(`${label} (${fmtTime(start)} – ${fmtTime(end)}) added as busy block.`);
+  }
+
+  const afterSched = computeSchedule();
+  const afterStart = {};
+  afterSched.segments.forEach(s => {
+    if (!(s.taskId in afterStart)) afterStart[s.taskId] = s.start;
+  });
+
+  S.tasks.forEach(t => {
+    if (!t.done && beforeStart[t.id] != null && afterStart[t.id] != null && beforeStart[t.id] !== afterStart[t.id]) {
+      notes.push(`${t.n}: ${fmtTime(beforeStart[t.id])} → ${fmtTime(afterStart[t.id])}`);
+    }
+  });
+  afterSched.dropped.filter(t => !t.done).forEach(t => {
+    notes.push(`"${t.n}" could not fit before sleep (lowest priority drops first).`);
+  });
+
+  lastReplanNotes = notes.length ? notes : ["Schedule re-checked; no task shifts needed."];
+  saveState();
+  closeSheet();
+  render();
+}
+
+/* Task Editor (Tasks.org inspired) */
+function openTaskEditor(id) {
+  const existing = id != null ? S.tasks.find(t => t.id === id) : null;
+  draftTask = existing ? JSON.parse(JSON.stringify(existing)) : mkTask("", 45, { rep: "none", pri: 1 });
+  draftTask._isNew = !existing;
+  renderTaskEditor();
+}
+
+function renderTaskEditor() {
+  const d = draftTask;
+  if (!d) return;
+  const runningSince = d.ts ? fmtTime(new Date(d.ts).getHours() * 60 + new Date(d.ts).getMinutes()) : "";
+
+  openSheet(`
+    <div class="sheet-hdr">
+      <button class="ghost" onclick="closeSheet()">← Back</button>
+      <button class="pri" onclick="saveTaskFromEditor()">Save</button>
+    </div>
+
+    <div class="form-row">
+      <span class="form-ic">□</span>
+      <input class="task-name-input" id="edName" placeholder="Task name" value="${esc(d.n)}" oninput="draftTask.n=this.value">
+    </div>
+
+    <div class="form-row">
+      <span class="form-ic">⏱</span>
+      <div class="form-lbl">
+        Duration (minutes)
+        <span class="form-sub">${d.logs && d.logs.length ? `Learned average from ${d.logs.length} log(s)` : "Default estimate"}</span>
+      </div>
+      <input type="number" min="5" max="720" style="width:92px" value="${d.dur}" oninput="draftTask.dur=Math.max(5,Number(this.value)||5)">
+    </div>
+
+    <div class="form-row">
+      <span class="form-ic">🕒</span>
+      <div class="form-lbl">Not before time</div>
+      <input type="time" value="${d.nb == null ? "" : fmtInputTime(d.nb)}" onchange="draftTask.nb=parseInputTime(this.value)">
+    </div>
+
+    <div class="form-row">
+      <span class="form-ic">۞</span>
+      <div class="form-lbl">Start after prayer</div>
+      <select onchange="draftTask.after=this.value">
+        <option value="" ${!d.after ? "selected" : ""}>Any time</option>
+        ${SALAH_META.map(([k, lbl]) => `<option value="${k}" ${d.after === k ? "selected" : ""}>After ${lbl}</option>`).join("")}
+      </select>
+    </div>
+
+    <div class="form-row">
+      <span class="form-ic">↻</span>
+      <div class="form-lbl">Repeat</div>
+      <select onchange="draftTask.rep=this.value">
+        <option value="none" ${d.rep === "none" ? "selected" : ""}>Does not repeat</option>
+        <option value="daily" ${d.rep === "daily" ? "selected" : ""}>Every day</option>
+      </select>
+    </div>
+
+    <div class="form-row">
+      <span class="form-ic">⚑</span>
+      <div class="form-lbl">Priority</div>
+      <div class="choice-row">
+        ${[0, 1, 2, 3].map(p => `<button type="button" class="pri-dot p${p} ${d.pri === p ? "sel" : ""}" onclick="draftTask.pri=${p};renderTaskEditor()" title="Priority P${p}"></button>`).join("")}
+      </div>
+    </div>
+
+    <div class="form-row">
+      <span class="form-ic">≡</span>
+      <div class="form-lbl">List</div>
+      <input style="width:140px" value="${esc(d.list || "My Tasks")}" oninput="draftTask.list=this.value.trim()||'My Tasks'">
+    </div>
+
+    <div class="form-row">
+      <span class="form-ic">#</span>
+      <input style="flex:1" placeholder="Tags (comma separated)" value="${esc((d.tags || []).join(", "))}" oninput="draftTask.tags=this.value.split(',').map(s=>s.trim()).filter(Boolean)">
+    </div>
+
+    <div class="form-row col">
+      <div class="f-label">Subtasks</div>
+      <div id="edSubsList">
+        ${(d.subs || []).map((s, idx) => `
+          <div class="sub-item">
+            <button type="button" class="chk sm ${s.d ? "on" : ""}" onclick="draftTask.subs[${idx}].d=!draftTask.subs[${idx}].d;renderTaskEditor()">${s.d ? "✓" : ""}</button>
+            <span class="${s.d ? "done" : ""}">${esc(s.t)}</span>
+            <button type="button" class="ghost" style="padding:2px 6px" onclick="draftTask.subs.splice(${idx},1);renderTaskEditor()">✕</button>
+          </div>`).join("")}
+      </div>
+      <div style="display:flex;gap:8px;margin-top:6px">
+        <input id="edNewSub" placeholder="Add subtask" style="flex:1" onkeydown="if(event.key==='Enter'){event.preventDefault();addSubtaskFromEditor()}">
+        <button type="button" onclick="addSubtaskFromEditor()">Add</button>
+      </div>
+    </div>
+
+    <div class="form-row col">
+      <div class="f-label">Description &amp; notes</div>
+      <textarea rows="2" placeholder="Optional details" oninput="draftTask.desc=this.value">${esc(d.desc || "")}</textarea>
+    </div>
+
+    <div class="form-row">
+      <span class="form-ic">⏲</span>
+      <div class="form-lbl">
+        Focus timer
+        <span class="form-sub">${d.ts ? `Running since ${runningSince}` : "Track real minutes and learn"}</span>
+      </div>
+      <button type="button" class="${d.ts ? "danger" : "pri"}" onclick="toggleEditorTimer()">${d.ts ? "Stop &amp; log" : "Start"}</button>
+    </div>
+
+    ${!d._isNew ? `<button type="button" class="danger" style="width:100%;margin-top:16px" onclick="deleteTaskFromEditor()">Delete task</button>` : ""}
+  `, true);
+}
+
+function addSubtaskFromEditor() {
+  const inp = $("edNewSub");
+  const val = (inp?.value || "").trim();
+  if (!val || !draftTask) return;
+  draftTask.subs = draftTask.subs || [];
+  draftTask.subs.push({ t: val, d: false });
+  renderTaskEditor();
+  setTimeout(() => $("edNewSub")?.focus(), 20);
+}
+
+function persistDraft(markDoneLoggedMins) {
+  const d = draftTask;
+  if (!d) return;
+  if (!d.n.trim()) d.n = "Untitled task";
+  d.modified = Date.now();
+  const z = ensureDayRollover();
+
+  if (typeof markDoneLoggedMins === "number") {
+    d.sd = d.dur;
+    d.gone = false;
+    const res = updateLearnedDuration(d, markDoneLoggedMins);
+    d.ts = null;
+    d.done = true;
+    d.doneOn = todayKey(z);
+    lastReplanNotes = [`${d.n}: timer logged ${res.logged}m → new learned duration is ${res.avg}m.`];
+  }
+
+  const copy = JSON.parse(JSON.stringify(d));
+  delete copy._isNew;
+  const idx = S.tasks.findIndex(t => t.id === copy.id);
+  if (idx >= 0) S.tasks[idx] = copy;
+  else S.tasks.push(copy);
+  saveState();
+}
+
+function saveTaskFromEditor() {
+  if (!draftTask) return;
+  if (!draftTask.n.trim()) {
+    $("edName")?.focus();
+    return;
+  }
+  persistDraft(null);
+  draftTask = null;
+  closeSheet();
+  render();
+}
+
+function toggleEditorTimer() {
+  if (!draftTask) return;
+  if (!draftTask.ts) {
+    draftTask.ts = Date.now();
+    persistDraft(null);
+    renderTaskEditor();
+  } else {
+    const mins = Math.max(1, Math.round((Date.now() - draftTask.ts) / 60000));
+    persistDraft(mins);
+    draftTask = null;
+    closeSheet();
+    render();
+  }
+}
+
+function deleteTaskFromEditor() {
+  if (!draftTask) return;
+  S.tasks = S.tasks.filter(t => t.id !== draftTask.id);
+  draftTask = null;
+  saveState();
+  closeSheet();
+  render();
+}
+
+/* Filter, Search, Location, Wake/Sleep, Clock, Settings */
+function toggleFilter() {
+  openSheet(`
+    <div class="sheet-hdr">
+      <h2>Sort &amp; filter</h2>
+      <button class="ghost" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Sort active tasks</div>
+      <div class="choice-row">
+        <button class="choice ${S.sortMode === "schedule" ? "sel" : ""}" onclick="S.sortMode='schedule';saveState();closeSheet();render()">By schedule</button>
+        <button class="choice ${S.sortMode === "priority" ? "sel" : ""}" onclick="S.sortMode='priority';saveState();closeSheet();render()">By priority</button>
+        <button class="choice ${S.sortMode === "duration" ? "sel" : ""}" onclick="S.sortMode='duration';saveState();closeSheet();render()">By duration</button>
+      </div>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Priority filter</div>
+      <div class="choice-row">
+        <button class="choice ${S.filterPri === "all" ? "sel" : ""}" onclick="S.filterPri='all';saveState();closeSheet();render()">All</button>
+        ${[3, 2, 1, 0].map(p => `<button class="choice ${String(S.filterPri) === String(p) ? "sel" : ""}" onclick="S.filterPri='${p}';saveState();closeSheet();render()">P${p}</button>`).join("")}
+      </div>
+    </div>
+  `);
+}
+
+function openSearch() {
+  openSheet(`
+    <div class="sheet-hdr">
+      <h2>Search tasks</h2>
+      <button class="ghost" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="search-bar">
+      <input id="qInput" placeholder="Search title, tag, or subtask..." oninput="renderSearchResults(this.value)">
+    </div>
+    <div id="qResults">${renderSearchHtml("")}</div>
+  `);
+  setTimeout(() => $("qInput")?.focus(), 20);
+}
+
+function renderSearchHtml(q) {
+  const term = (q || "").trim().toLowerCase();
+  const matches = S.tasks.filter(t => {
+    if (!term) return true;
+    const hay = [t.n, t.desc, t.list, ...(t.tags || []), ...(t.subs || []).map(s => s.t)].join(" ").toLowerCase();
+    return hay.includes(term);
+  });
+  if (!matches.length) return `<div class="empty">No matching tasks.</div>`;
+  return matches.map(t => `
+    <div class="row clickable" onclick="closeSheet();openTaskEditor(${t.id})">
+      <div class="r-body">
+        <div class="t-title">${esc(t.n)}</div>
+        <div class="chips"><span class="chip">${t.dur}m</span>${t.done ? `<span class="chip">Completed</span>` : ""}</div>
+      </div>
+    </div>`).join("");
+}
+
+function renderSearchResults(q) {
+  const el = $("qResults");
+  if (el) el.innerHTML = renderSearchHtml(q);
+}
+
+function openTitleEdit() {
+  openSheet(`
+    <div class="sheet-hdr">
+      <h2>Planner title</h2>
+      <button class="ghost" onclick="closeSheet()">✕</button>
+    </div>
+    <input id="titleInp" value="${esc(S.title || "My Tasks")}" style="width:100%">
+    <button class="pri" style="width:100%;margin-top:12px" onclick="S.title=($('titleInp').value.trim()||'My Tasks');saveState();closeSheet();render()">Save title</button>
+  `);
+}
+
+function openLocationSheet() {
+  const P = getPrayers();
+  openSheet(`
+    <div class="sheet-hdr">
+      <h2>Location &amp; calculation authority</h2>
+      <button class="ghost" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="f-label">Current: <b>${esc(S.loc.n)}</b> · ${(METHODS[S.loc.m] || METHODS.iacad).name}</div>
+    <div class="choice-row" style="margin:10px 0">
+      ${CITIES.map((c, i) => `<button class="choice ${S.loc.n === c[0] ? "sel" : ""}" onclick="selectPresetCity(${i})">${esc(c[0])}</button>`).join("")}
+    </div>
+    <button class="pri" style="width:100%" onclick="useDeviceGps()">Use current GPS location</button>
+    <div class="f-label" id="gpsStatus" style="margin-top:6px">Optional AlAdhan sync is ${S.useApi ? "enabled (with offline fallback)" : "off (local math only)"}.</div>
+
+    <div class="f-group">
+      <div class="f-label">Authority / Calculation Method</div>
+      <div class="choice-row">
+        ${Object.entries(METHODS).filter(([k]) => k !== "uae").map(([k, v]) => `
+          <button class="choice ${S.loc.m === k ? "sel" : ""}" onclick="setPrayerMethod('${k}')">${esc(v.name)}</button>
+        `).join("")}
+      </div>
+    </div>
+
+    <div class="f-group">
+      <div class="f-label">Fine-tune prayer minutes (local offset)</div>
+      ${SALAH_META.map(([k, lbl]) => {
+        const off = (S.tune && S.tune[k]) || 0;
+        return `
+          <div class="form-row">
+            <div class="form-lbl">${lbl} <span class="form-sub">${fmtTime(P[k])}</span></div>
+            <button type="button" onclick="tunePrayer('${k}', -1)">−</button>
+            <span style="min-width:34px;text-align:center;font-weight:600">${off > 0 ? "+" + off : off}m</span>
+            <button type="button" onclick="tunePrayer('${k}', 1)">+</button>
+          </div>`;
+      }).join("")}
+    </div>
+  `);
+}
+
+function selectPresetCity(idx) {
+  const c = CITIES[idx];
+  if (!c) return;
+  S.loc = { n: c[0], lat: c[1], lng: c[2], zone: c[3], m: c[4] };
+  saveState();
+  syncPrayerApi(zoneNow(S.loc.zone));
+  render();
+  openLocationSheet();
+}
+
+function setPrayerMethod(mKey) {
+  S.loc.m = mKey;
+  saveState();
+  syncPrayerApi(zoneNow(S.loc.zone));
+  render();
+  openLocationSheet();
+}
+
+function tunePrayer(key, delta) {
+  S.tune = S.tune || {};
+  S.tune[key] = (S.tune[key] || 0) + delta;
+  saveState();
+  render();
+  openLocationSheet();
+}
+
+function useDeviceGps() {
+  const st = $("gpsStatus");
+  if (!navigator.geolocation) {
+    if (st) st.textContent = "Geolocation is not available in this browser.";
+    return;
+  }
+  if (st) st.textContent = "Requesting location permission...";
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      S.loc = {
+        n: "Current location",
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        zone: Intl.DateTimeFormat().resolvedOptions().timeZone || S.loc.zone,
+        m: S.loc.m
+      };
+      saveState();
+      syncPrayerApi(zoneNow(S.loc.zone));
+      render();
+      openLocationSheet();
+    },
+    err => {
+      if (st) st.textContent = `Could not read GPS (${err.code === 1 ? "permission denied" : "unavailable"}). Choose a city above.`;
+    },
+    { timeout: 10000 }
+  );
+}
+
+function openWakeSleepSheet() {
+  const P = getPrayers();
+  wakeDraft = {
+    wd: S.wb >= 0 ? "before" : "after",
+    wn: Math.abs(S.wb),
+    sm: S.sm || "isha",
+    sd: S.sa >= 0 ? "after" : "before",
+    sn: Math.abs(S.sa),
+    sf: S.sf == null ? 1320 : S.sf
+  };
+  renderWakeSleepSheet(P);
+}
+
+function renderWakeSleepSheet(P) {
+  const prayerTimes = P || getPrayers();
+  const previewWake = prayerTimes.fajr + (wakeDraft.wd === "after" ? wakeDraft.wn : -wakeDraft.wn);
+  const previewSleep = wakeDraft.sm === "fixed"
+    ? wakeDraft.sf
+    : prayerTimes.isha + (wakeDraft.sd === "after" ? wakeDraft.sn : -wakeDraft.sn);
+
+  openSheet(`
+    <div class="sheet-hdr">
+      <h2>Wake &amp; sleep routine</h2>
+      <button class="ghost" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Wake up relative to Fajr (${fmtTime(prayerTimes.fajr)})</div>
+      <div class="choice-row">
+        <button class="choice ${wakeDraft.wd === "before" ? "sel" : ""}" onclick="wakeDraft.wd='before';renderWakeSleepSheet()">Before Fajr</button>
+        <button class="choice ${wakeDraft.wd === "after" ? "sel" : ""}" onclick="wakeDraft.wd='after';renderWakeSleepSheet()">After Fajr</button>
+      </div>
+      <input type="number" min="0" max="360" value="${wakeDraft.wn}" style="width:110px;margin-top:8px" oninput="wakeDraft.wn=Math.max(0,Number(this.value)||0);renderWakeSleepSheet()">
+      <div class="form-sub" style="margin-top:4px">Planned wake: ${fmtTime(previewWake)}</div>
+    </div>
+
+    <div class="f-group">
+      <div class="f-label">Sleep target (Isha is ${fmtTime(prayerTimes.isha)})</div>
+      <div class="choice-row">
+        <button class="choice ${wakeDraft.sm === "isha" ? "sel" : ""}" onclick="wakeDraft.sm='isha';renderWakeSleepSheet()">Relative to Isha</button>
+        <button class="choice ${wakeDraft.sm === "fixed" ? "sel" : ""}" onclick="wakeDraft.sm='fixed';renderWakeSleepSheet()">Fixed clock time</button>
+      </div>
+      ${wakeDraft.sm === "fixed"
+        ? `<input type="time" value="${fmtInputTime(wakeDraft.sf)}" style="margin-top:8px" onchange="wakeDraft.sf=parseInputTime(this.value)??1320;renderWakeSleepSheet()">`
+        : `<div class="choice-row" style="margin-top:8px">
+             <button class="choice ${wakeDraft.sd === "before" ? "sel" : ""}" onclick="wakeDraft.sd='before';renderWakeSleepSheet()">Before Isha</button>
+             <button class="choice ${wakeDraft.sd === "after" ? "sel" : ""}" onclick="wakeDraft.sd='after';renderWakeSleepSheet()">After Isha</button>
+           </div>
+           <input type="number" min="0" max="360" value="${wakeDraft.sn}" style="width:110px;margin-top:8px" oninput="wakeDraft.sn=Math.max(0,Number(this.value)||0);renderWakeSleepSheet()">`
+      }
+      <div class="form-sub" style="margin-top:4px">Planned sleep: ${fmtTime(previewSleep)}</div>
+    </div>
+
+    <button class="pri" style="width:100%;margin-top:10px" onclick="applyWakeSleep()">Save routine</button>
+  `);
+}
+
+function applyWakeSleep() {
+  if (!wakeDraft) return;
+  S.wb = wakeDraft.wd === "before" ? wakeDraft.wn : -wakeDraft.wn;
+  S.sa = wakeDraft.sd === "after" ? wakeDraft.sn : -wakeDraft.sn;
+  S.sm = wakeDraft.sm;
+  S.sf = wakeDraft.sf;
+  saveState();
+  closeSheet();
+  render();
+}
+
+function openClockSheet() {
+  openSheet(`
+    <div class="sheet-hdr">
+      <h2>Clock &amp; day simulation</h2>
+      <button class="ghost" onclick="closeSheet()">✕</button>
+    </div>
+    <p class="f-label">Simulate any time of day to test how prayer milestones and task slots shift, or return to real time.</p>
+    <input id="simTimeInp" type="time" value="${fmtInputTime(nowMin())}" style="width:100%">
+    <button class="pri" style="width:100%;margin-top:10px" onclick="setSimulatedClock(true)">Simulate this time</button>
+    <button style="width:100%;margin-top:8px" onclick="setSimulatedClock(false)">Use real clock</button>
+  `);
+}
+
+function setSimulatedClock(enableSim) {
+  if (!enableSim) {
+    S.off = 0;
+  } else {
+    const target = parseInputTime($("simTimeInp")?.value);
+    if (target != null) {
+      const realMin = zoneNow(S.loc.zone).min;
+      S.off = target - realMin;
+    }
+  }
+  const curM = nowMin();
+  if (S.rp != null && curM < S.rp) {
+    S.rp = null;
+    S.busy = (S.busy || []).filter(b => b.start < curM);
+  }
+  saveState();
+  closeSheet();
+  render();
+}
+
+function openSettingsSheet() {
+  openSheet(`
+    <div class="sheet-hdr">
+      <h2>Settings &amp; data</h2>
+      <button class="ghost" onclick="closeSheet()">✕</button>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Salah buffer after each adhan (wudu + salah)</div>
+      <div class="choice-row">
+        ${[10, 15, 20, 30, 45].map(m => `<button class="choice ${S.brk === m ? "sel" : ""}" onclick="S.brk=${m};saveState();render();openSettingsSheet()">${m}m</button>`).join("")}
+      </div>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Prayer timetable source</div>
+      <div class="choice-row">
+        <button class="choice ${S.useApi ? "sel" : ""}" onclick="S.useApi=true;saveState();syncPrayerApi(zoneNow(S.loc.zone));openSettingsSheet()">AlAdhan API + offline fallback</button>
+        <button class="choice ${!S.useApi ? "sel" : ""}" onclick="S.useApi=false;saveState();openSettingsSheet()">Local math only</button>
+      </div>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Day &amp; backup controls</div>
+      <div class="choice-row">
+        <button class="choice" onclick="resetTodayAdjustments()">Reset today's disruptions</button>
+        <button class="choice" onclick="exportJsonBackup()">Download JSON backup</button>
+      </div>
+    </div>
+    <div class="f-group">
+      <div class="f-label">Restore from JSON backup</div>
+      <textarea id="restoreBox" rows="3" placeholder="Paste exported JSON here..." style="width:100%"></textarea>
+      <button style="width:100%;margin-top:8px" onclick="importJsonBackup()">Restore backup</button>
+    </div>
+  `);
+}
+
+function resetTodayAdjustments() {
+  S.late = 0;
+  S.sleepShift = 0;
+  S.busy = [];
+  S.rp = null;
+  S.pd = {};
+  lastReplanNotes = [];
+  saveState();
+  closeSheet();
+  render();
+}
+
+function exportJsonBackup() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `alyawm-backup-${S.day || "today"}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function importJsonBackup() {
+  const raw = ($("restoreBox")?.value || "").trim();
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.tasks)) return;
+    S = { ...defaultState(), ...parsed };
+    saveState();
+    closeSheet();
+    render();
+  } catch (_) {
+    showSnack("Invalid JSON backup format", null);
+  }
+}
+
+function openSheet(html, fullScreen = false) {
+  $("sheetCard").innerHTML = html;
+  const el = $("sheet");
+  el.className = fullScreen ? "sheet-backdrop open full" : "sheet-backdrop open";
+}
+
+function closeSheet() {
+  $("sheet").className = "sheet-backdrop";
+  $("sheetCard").innerHTML = "";
+}
+
+loadStorage();
+const initialZ = ensureDayRollover();
+render();
+syncPrayerApi(initialZ);
+
+setInterval(() => {
+  const z = ensureDayRollover();
+  const curM = nowMin();
+  if (curM !== lastTickMin) {
+    render();
+    if (curM % 60 === 0) syncPrayerApi(z);
+  }
+}, 5000);
+</script>
+</body>
+</html>

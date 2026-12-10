@@ -1,0 +1,9 @@
+{
+  "name": "AlYawm · Salah Planner",
+  "short_name": "AlYawm",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "description": "Tasks.org-inspired daily planner anchored around prayer times with disruption re-planning and learned task durations."
+}
